@@ -114,7 +114,7 @@ Questo frammento illustra il formato, non una ricetta completa.
 
 Nel repository trovi l'agente
 [curatore-ricettario](.github/agents/curatore-ricettario.agent.md), che coordina
-dieci [skill atomiche](.github/skills/). Non e' una funzione del sito pubblico:
+undici [skill atomiche](.github/skills/). Non e' una funzione del sito pubblico:
 lavora sui file del progetto in una sessione Copilot con accesso al repository.
 
 ### Uso in VS Code
@@ -154,6 +154,7 @@ servizio Copilot che stai usando. Le immagini non vengono salvate nel progetto.
 | `valida-ricetta` | Controllare tecnicamente il piano senza scrivere |
 | `salva-ricetta` | Applicare l'aggiunta approvata a ricetta e catalogo |
 | `modifica-ricetta` | Applicare una modifica approvata al solo JSON esistente |
+| `riorganizza-ricettario` | Spostare ricette tra categorie e percorsi su richiesta esplicita |
 | `verifica-ricettario` | Verificare l'integrazione dopo il salvataggio |
 
 Il [contratto condiviso](.github/ricettario-contract.md) definisce dati
@@ -191,6 +192,16 @@ Il validatore confronta l'impronta del file originale e verifica che siano
 cambiati esattamente i campi dichiarati. Un cambiamento successivo del file
 invalida la conferma: occorre rileggere, rivalidare e approvare la nuova versione.
 L'assenza di un dato nella nuova fonte non autorizza a cancellarlo.
+
+### Riorganizzare categorie e ricette
+
+Puoi chiedere all'agente di riorganizzare esplicitamente categorie, titoli e
+percorsi dei file delle ricette. L'agente deve identificare tutte le ricette
+coinvolte, preservare gli id e i contenuti non richiesti, controllare le
+collisioni e mostrare un confronto completo prima/dopo. Dopo la conferma
+ricontrolla le impronte del catalogo e dei JSON sorgente, applica una sola
+patch e verifica il catalogo e i file spostati. Le cancellazioni restano
+fuori ambito.
 
 ### Controllo tecnico delle bozze
 

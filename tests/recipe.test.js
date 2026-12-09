@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { calculateFactor, flattenCatalog, formatNumber, validateRecipe } from "../src/recipe.js";
 
 const load = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
-const recipe = await load("../recipes/dolci/grandi-lievitati/panettone.json");
+const recipe = await load("../recipes/dolci/grandi-lievitati/panettone/panettone.json");
 
 test("riproporziona insieme numero e peso senza arrotondare i calcoli", () => {
   assert.equal(calculateFactor(recipe.yield, 1, 1000), 1);
@@ -37,6 +37,21 @@ test("il catalogo ad albero conserva il percorso anche con ricette a livelli div
   assert.deepEqual(flattenCatalog([{ name: "Dolci", recipes: [{ id: "a" }], children: [{ name: "Torte", recipes: [{ id: "b" }] }] }]), [
     { id: "a", path: ["Dolci"] },
     { id: "b", path: ["Dolci", "Torte"] }
+  ]);
+});
+
+test("i grandi lievitati sono organizzati per tipo e mantengono i titoli delle ricette", async () => {
+  const index = await load("../recipes/index.json");
+  const dolci = index.categories.find(({ name }) => name === "Dolci");
+  const grandiLievitati = dolci.children.find(({ name }) => name === "Grandi lievitati");
+  const panettone = grandiLievitati.children.find(({ name }) => name === "Panettone");
+  const veneziana = grandiLievitati.children.find(({ name }) => name === "Veneziana");
+  assert.deepEqual(panettone.recipes.map(({ id, name }) => [id, name]), [
+    ["panettone", "Panettone di casa"],
+    ["panettone-magnus-panis", "Magnus Panis"]
+  ]);
+  assert.deepEqual(veneziana.recipes.map(({ id, name }) => [id, name]), [
+    ["veneziana-sierra", "Sierra"]
   ]);
 });
 

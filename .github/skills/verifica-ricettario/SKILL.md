@@ -10,15 +10,16 @@ Leggi il [contratto condiviso](../../ricettario-contract.md).
 ## Input
 
 Piano approvato, percorsi salvati ed elenco delle modifiche preesistenti
-raccolto dall'orchestratore.
+raccolto dall'orchestratore. Il piano puo' riguardare un'aggiunta,
+un aggiornamento o una riorganizzazione.
 
 ## Unica responsabilita'
 
 Verificare che l'aggiunta o la modifica salvata sia integrata correttamente.
 
 1. Dalla radice esegui `npm test` e conserva il codice di uscita.
-2. Esegui `git --no-pager diff --check` e ispeziona stato e diff dei due
-   percorsi salvati. Ricorda che i nuovi file non tracciati non appaiono
+2. Esegui `git --no-pager diff --check` e ispeziona stato e diff di tutti i
+   percorsi coinvolti. Ricorda che i nuovi file non tracciati non appaiono
    nel normale diff: leggili direttamente.
 3. Controlla che il nuovo JSON corrisponda al piano, che il catalogo lo
    referenzi una sola volta nella categoria approvata e che non siano stati
@@ -29,6 +30,10 @@ Verificare che l'aggiunta o la modifica salvata sia integrata correttamente.
    che il catalogo sia invariato e che il confronto con lo snapshot riguardi
    esattamente `changedFields`. Controlla anche i dati conservati all'interno
    dei campi composti come `groups`, secondo la richiesta approvata.
+6. Per una riorganizzazione verifica che ogni id sia presente una sola volta,
+   che il catalogo riporti esattamente nomi, categorie e percorsi approvati,
+   che i JSON siano nelle nuove destinazioni e che i contenuti siano invariati
+   salvo i campi esplicitamente approvati.
 
 ## Output
 

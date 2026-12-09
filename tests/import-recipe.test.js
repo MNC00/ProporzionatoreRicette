@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { validateImportPlan } from "../.github/skills/valida-ricetta/scripts/validate.mjs";
 
-const example = JSON.parse(await readFile(new URL("../recipes/dolci/grandi-lievitati/panettone.json", import.meta.url), "utf8"));
+const example = JSON.parse(await readFile(new URL("../recipes/dolci/grandi-lievitati/panettone/panettone.json", import.meta.url), "utf8"));
 const catalog = {
   categories: [{
     name: "Dolci",

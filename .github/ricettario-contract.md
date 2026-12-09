@@ -88,6 +88,26 @@ richiede rilettura, nuova validazione e nuova conferma.
 Per nuove aggiunte `operation` puo' essere omesso o valere `add`;
 `originalSha256` e `changedFields` non sono ammessi.
 
+### Riorganizzazione di ricette esistenti
+
+La riorganizzazione e' distinta dall'aggiornamento dei contenuti. Per ogni
+ricetta coinvolta, conserva nella sessione un piano con id stabile e valori
+`from` e `to` per nome, `categoryPath` e `file`, oltre all'impronta SHA-256
+minuscola del JSON originale; conserva anche l'impronta del catalogo.
+Il piano non e' un piano di importazione e non va scritto in `recipes/`.
+
+Prima dell'anteprima verifica che ogni id compaia una sola volta, che ogni
+file sorgente corrisponda al riferimento nel catalogo, che le destinazioni
+siano libere e che i nomi delle categorie non collidano. La riorganizzazione
+non cambia ingredienti, resa, gruppi, procedimento, note, `isExample` o id,
+salvo richiesta distinta e conferma esplicita.
+
+Mostra tutti i valori prima/dopo e i percorsi dei file. Dopo la conferma,
+ricontrolla impronte e destinazioni immediatamente prima di applicare una
+singola patch al catalogo e ai file coinvolti. Se una precondizione cambia,
+fermati e chiedi una nuova conferma. La verifica finale controlla i nuovi
+riferimenti, i JSON spostati, i contenuti preservati e `npm test`.
+
 - Il formato di `recipe` e' quello del [sito](../src/recipe.js) e del
   [README](../README.md#formato-di-una-ricetta).
 - Sono facoltativi `description`, `steps`, `note` e `groups[].description`.

@@ -5,21 +5,31 @@
       "children": [
         {
           "name": "Grandi lievitati",
-          "recipes": [
+          "children": [
             {
-              "id": "panettone",
-              "name": "Panettone di casa",
-              "file": "dolci/grandi-lievitati/panettone.json"
+              "name": "Panettone",
+              "recipes": [
+                {
+                  "id": "panettone",
+                  "name": "Panettone di casa",
+                  "file": "dolci/grandi-lievitati/panettone/panettone.json"
+                },
+                {
+                  "id": "panettone-magnus-panis",
+                  "name": "Magnus Panis",
+                  "file": "dolci/grandi-lievitati/panettone/panettone-magnus-panis.json"
+                }
+              ]
             },
             {
-              "id": "panettone-magnus-panis",
-              "name": "Panettone - Magnus Panis",
-              "file": "dolci/grandi-lievitati/panettone-magnus-panis.json"
-            },
-            {
-              "id": "veneziana-sierra",
-              "name": "Veneziana Sierra",
-              "file": "dolci/grandi-lievitati/veneziana-sierra.json"
+              "name": "Veneziana",
+              "recipes": [
+                {
+                  "id": "veneziana-sierra",
+                  "name": "Sierra",
+                  "file": "dolci/grandi-lievitati/veneziana/veneziana-sierra.json"
+                }
+              ]
             }
           ]
         }
