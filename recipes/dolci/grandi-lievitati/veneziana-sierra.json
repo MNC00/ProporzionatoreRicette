@@ -1,0 +1,38 @@
+{
+  "id": "veneziana-sierra",
+  "name": "Veneziana Sierra",
+  "isExample": false,
+  "yield": {
+    "quantity": 1,
+    "singular": "veneziana",
+    "plural": "veneziane"
+  },
+  "groups": [
+    {
+      "name": "I impasto",
+      "ingredients": [
+        { "name": "farina", "quantity": 555, "unit": "g" },
+        { "name": "licoli", "quantity": 140, "unit": "g" },
+        { "name": "zucchero", "quantity": 150, "unit": "g" },
+        { "name": "acqua", "quantity": 230, "unit": "g" },
+        { "name": "tuorli", "quantity": 150, "unit": "g" },
+        { "name": "burro", "quantity": 175, "unit": "g" }
+      ]
+    },
+    {
+      "name": "II Impasto",
+      "ingredients": [
+        { "name": "farina", "quantity": 70, "unit": "g" },
+        { "name": "malto", "quantity": 7, "unit": "g" },
+        { "name": "latte in polvere", "quantity": 5, "unit": "g" },
+        { "name": "zucchero", "quantity": 90, "unit": "g" },
+        { "name": "tuorli", "quantity": 130, "unit": "g" },
+        { "name": "sale", "quantity": 13, "unit": "g" },
+        { "name": "burro", "quantity": 230, "unit": "g" },
+        { "name": "pasta arancia", "quantity": 60, "unit": "g" },
+        { "name": "miele", "quantity": 30, "unit": "g" },
+        { "name": "cointreau", "quantity": 20, "unit": "g" }
+      ]
+    }
+  ]
+}

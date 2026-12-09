@@ -15,6 +15,11 @@
               "id": "panettone-magnus-panis",
               "name": "Panettone - Magnus Panis",
               "file": "dolci/grandi-lievitati/panettone-magnus-panis.json"
+            },
+            {
+              "id": "veneziana-sierra",
+              "name": "Veneziana Sierra",
+              "file": "dolci/grandi-lievitati/veneziana-sierra.json"
             }
           ]
         }
