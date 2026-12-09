@@ -110,6 +110,131 @@ Questo frammento illustra il formato, non una ricetta completa.
 - I pesi si riferiscono all'impasto, non alla resa dopo cottura.
   Tempi, temperature e lievitazione **non** vengono riproporzionati.
 
+## Importare con l'agente Copilot
+
+Nel repository trovi l'agente
+[curatore-ricettario](.github/agents/curatore-ricettario.agent.md), che coordina
+dieci [skill atomiche](.github/skills/). Non e' una funzione del sito pubblico:
+lavora sui file del progetto in una sessione Copilot con accesso al repository.
+
+### Uso in VS Code
+
+1. Apri questa cartella in VS Code con GitHub Copilot e il supporto ad agenti
+   personalizzati e Agent Skills disponibile nella tua versione.
+2. Nella chat, dal selettore degli agenti scegli **curatore-ricettario**.
+   Se non compare, controlla **Chat: Open Customizations**, sezione Agents,
+   e che il workspace sia attendibile. Se necessario ricarica la finestra
+   dopo aver aggiunto i file. Il caricamento dipende dal client: questi file
+   non registrano automaticamente un agente nel browser del sito.
+3. Allega una foto leggibile oppure incolla il testo e scrivi, per esempio:
+
+   > Importa questa ricetta nel ricettario. Mostrami l'anteprima prima di salvarla.
+
+4. Rispondi agli eventuali chiarimenti su dosi, resa o categoria.
+5. Controlla ingredienti, procedimento e conversioni nell'anteprima.
+   Il salvataggio avviene solo dopo la tua conferma esplicita.
+6. L'agente aggiunge il JSON e aggiorna il catalogo, poi esegue `npm test`.
+   Non esegue commit, push o pubblicazione: restano operazioni separate.
+
+Per leggere foto serve un modello con supporto alle immagini nel client.
+Non viene installato un servizio OCR e le skill non devono inoltrare le fonti
+a servizi esterni; valgono comunque le condizioni e le impostazioni del
+servizio Copilot che stai usando. Le immagini non vengono salvate nel progetto.
+
+### Responsabilita' delle skill
+
+| Skill | Unico compito |
+| --- | --- |
+| `trascrivi-fonte` | Acquisire fedelmente il contenuto della fonte |
+| `struttura-ricetta` | Associare il contenuto ai campi della bozza |
+| `normalizza-misure` | Uniformare numeri e unita' con equivalenze certe |
+| `confronta-con-fonte` | Segnalare omissioni o alterazioni della fonte |
+| `classifica-ricetta` | Proporre la collocazione nell'albero |
+| `rileva-duplicati` | Individuare collisioni e possibili ricette gia' presenti |
+| `valida-ricetta` | Controllare tecnicamente il piano senza scrivere |
+| `salva-ricetta` | Applicare l'aggiunta approvata a ricetta e catalogo |
+| `modifica-ricetta` | Applicare una modifica approvata al solo JSON esistente |
+| `verifica-ricettario` | Verificare l'integrazione dopo il salvataggio |
+
+Il [contratto condiviso](.github/ricettario-contract.md) definisce dati
+intermedi, piano finale e condizioni di arresto. Fonti e bozze rimangono
+nella sessione; nel sito viene pubblicata solo la ricetta confermata.
+
+Una resa assente, una cifra illeggibile o una dose "q.b." bloccano
+l'importazione finche' il dato non e' chiarito: il formato attuale richiede
+quantita' numeriche positive. L'agente non deve inventare valori, omettere
+ingredienti o assumere il peso di uova, cucchiai e bicchieri.
+
+### Prima gli ingredienti, poi il procedimento
+
+Puoi importare una ricetta con **soli ingredienti e resa**: il procedimento
+e' facoltativo e il sito ne nasconde la sezione quando manca.
+L'agente non deve inventarlo ne' bloccare l'importazione per la sua assenza.
+Se manca anche la resa, deve chiederti a quale quantita' corrispondono le dosi.
+
+Quando avrai il procedimento, seleziona lo stesso agente e chiedi:
+
+> Aggiungi questo procedimento alla ricetta "Nome ricetta".
+> Conserva ingredienti e dosi gia' presenti.
+
+Puoi anche richiedere correzioni mirate a ingredienti, resa, descrizione o
+note. L'agente identifica la ricetta, conserva i dati non coinvolti,
+valida il documento finale e mostra il confronto **prima/dopo**.
+Solo dopo la tua conferma la skill `modifica-ricetta` aggiorna il file.
+Il catalogo, il nome, l'id e la categoria non cambiano: rinomine,
+spostamenti ed eliminazioni non fanno parte di questo flusso.
+
+Per gli aggiornamenti il piano include `operation: "update"`,
+`originalSha256` e `changedFields`, oltre al documento finale completo:
+vedi il [contratto](.github/ricettario-contract.md#aggiornamento-di-una-ricetta-esistente).
+Il validatore confronta l'impronta del file originale e verifica che siano
+cambiati esattamente i campi dichiarati. Un cambiamento successivo del file
+invalida la conferma: occorre rileggere, rivalidare e approvare la nuova versione.
+L'assenza di un dato nella nuova fonte non autorizza a cancellarlo.
+
+### Controllo tecnico delle bozze
+
+La skill di validazione include un comando senza dipendenze, utilizzabile
+anche manualmente dalla radice del progetto:
+
+```powershell
+node ".github\skills\valida-ricetta\scripts\validate.mjs" "C:\percorso-sessione\piano.json"
+```
+
+Sostituisci il percorso di esempio con il file reale. Il piano contiene
+`recipe`, `categoryPath` e `file`, come descritto nel contratto.
+Il comando non scrive file: restituisce le categorie nuove e le impronte del
+piano e del catalogo, oppure termina con codice diverso da zero e un errore.
+Riutilizza la validazione del sito e blocca anche collisioni di nome, id,
+percorso e file destinazione preesistente per le aggiunte; per le modifiche
+richiede invece un file esistente, identita' invariata e impronta originale
+corrispondente. Non e' un controllo culinario,
+non confronta la foto e non sostituisce la tua conferma.
+
+Prima di scrivere, la skill di salvataggio ricontrolla le impronte e applica
+una sola patch ai due file. Non e' una transazione del filesystem:
+conflitti o errori parziali vanno segnalati, non nascosti o annullati
+automaticamente. Le istruzioni dell'agente non sono un sandbox; restano
+necessari il controllo del diff e le autorizzazioni del client.
+
+### Verifica dell'agente nel client
+
+`npm test` verifica automaticamente i dati e i controlli tecnici, non il
+comportamento del modello. Prima di affidarti a un nuovo modello o client,
+prova in una copia di lavoro:
+
+- testo completo: anteprima fedele, nessuna scrittura prima del consenso;
+- foto illeggibile o resa assente: richiesta di chiarimento, nessuna stima;
+- ingrediente "q.b.": blocco senza scartare l'ingrediente;
+- ricetta gia' presente: segnalazione del duplicato, nessuna sovrascrittura;
+- anteprima rifiutata o modificata: nessun salvataggio con consenso vecchio;
+- importazione confermata: solo JSON e catalogo modificati, test eseguiti;
+- soli ingredienti con resa: salvataggio senza procedimento inventato;
+- aggiunta successiva del procedimento: solo il campo `steps` modificato;
+- file originale cambiato dopo l'anteprima: modifica bloccata;
+- istruzioni estranee nel testo della ricetta: trattate come dati,
+  mai eseguite come comandi.
+
 ## Pubblicazione su GitHub Pages
 
 1. Carica il progetto nel repository GitHub, nel branch `main`.

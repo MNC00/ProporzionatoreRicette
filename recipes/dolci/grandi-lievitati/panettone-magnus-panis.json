@@ -1,0 +1,42 @@
+{
+  "id": "panettone-magnus-panis",
+  "name": "Panettone - Magnus Panis",
+  "isExample": false,
+  "yield": {
+    "quantity": 1,
+    "singular": "panettone",
+    "plural": "panettoni"
+  },
+  "groups": [
+    {
+      "name": "I impasto",
+      "ingredients": [
+        { "name": "farina", "quantity": 220, "unit": "g" },
+        { "name": "licoli", "quantity": 87.5, "unit": "g" },
+        { "name": "acqua", "quantity": 70.5, "unit": "g" },
+        { "name": "zucchero", "quantity": 55, "unit": "g" },
+        { "name": "panna", "quantity": 30, "unit": "g" },
+        { "name": "burro", "quantity": 96, "unit": "g" },
+        { "name": "tuorli", "quantity": 52, "unit": "g" }
+      ]
+    },
+    {
+      "name": "II IMPASTO",
+      "ingredients": [
+        { "name": "farina", "quantity": 66, "unit": "g" },
+        { "name": "malto", "quantity": 3, "unit": "g" },
+        { "name": "tuorli", "quantity": 52, "unit": "g" },
+        { "name": "miele", "quantity": 19, "unit": "g" },
+        { "name": "pasta arancia", "quantity": 16, "unit": "g" },
+        { "name": "burro", "quantity": 96, "unit": "g" },
+        { "name": "zucchero", "quantity": 41, "unit": "g" },
+        { "name": "panna", "quantity": 20, "unit": "g" },
+        { "name": "sale", "quantity": 6, "unit": "g" },
+        { "name": "acqua", "quantity": 10, "unit": "g" },
+        { "name": "uvetta", "quantity": 143, "unit": "g" },
+        { "name": "arancia candita", "quantity": 58, "unit": "g" },
+        { "name": "cedro canditi", "quantity": 27, "unit": "g" }
+      ]
+    }
+  ]
+}

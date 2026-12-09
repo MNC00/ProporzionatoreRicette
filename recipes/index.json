@@ -10,6 +10,11 @@
               "id": "panettone",
               "name": "Panettone di casa",
               "file": "dolci/grandi-lievitati/panettone.json"
+            },
+            {
+              "id": "panettone-magnus-panis",
+              "name": "Panettone - Magnus Panis",
+              "file": "dolci/grandi-lievitati/panettone-magnus-panis.json"
             }
           ]
         }

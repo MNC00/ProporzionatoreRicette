@@ -1,0 +1,45 @@
+---
+name: verifica-ricettario
+description: Verifica l'integrazione di una ricetta salvata eseguendo i test e controllando il diff. Usare dopo il salvataggio senza correggere file o pubblicare.
+---
+
+# Verificare il ricettario
+
+Leggi il [contratto condiviso](../../ricettario-contract.md).
+
+## Input
+
+Piano approvato, percorsi salvati ed elenco delle modifiche preesistenti
+raccolto dall'orchestratore.
+
+## Unica responsabilita'
+
+Verificare che l'aggiunta o la modifica salvata sia integrata correttamente.
+
+1. Dalla radice esegui `npm test` e conserva il codice di uscita.
+2. Esegui `git --no-pager diff --check` e ispeziona stato e diff dei due
+   percorsi salvati. Ricorda che i nuovi file non tracciati non appaiono
+   nel normale diff: leggili direttamente.
+3. Controlla che il nuovo JSON corrisponda al piano, che il catalogo lo
+   referenzi una sola volta nella categoria approvata e che non siano stati
+   aggiunti alla ricetta dati di lavoro, fonti private o valori inventati.
+4. Confronta i file cambiati con lo stato iniziale: non attribuire
+   all'importazione modifiche preesistenti e segnala quelle inattese.
+5. Per un aggiornamento verifica che solo il JSON della ricetta sia cambiato,
+   che il catalogo sia invariato e che il confronto con lo snapshot riguardi
+   esattamente `changedFields`. Controlla anche i dati conservati all'interno
+   dei campi composti come `groups`, secondo la richiesta approvata.
+
+## Output
+
+`data`: `{ tests, diffCheck, planMatches, unexpectedChanges }`.
+Riporta i comandi effettivamente eseguiti e il loro esito.
+Un test fallito, una differenza dal piano o un controllo non eseguibile
+produce `error`: la ricetta e' salvata ma non verificata.
+
+## Limiti e arresto
+
+Non correggere dati o test, non ignorare errori e non effettuare rollback.
+Non rieseguire la validazione pre-importazione sullo stesso piano dopo il
+salvataggio: il rifiuto per duplicato e file esistente sarebbe previsto.
+Non eseguire commit, push, deploy o richieste di rete.
