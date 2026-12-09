@@ -114,7 +114,7 @@ Questo frammento illustra il formato, non una ricetta completa.
 
 Nel repository trovi l'agente
 [curatore-ricettario](.github/agents/curatore-ricettario.agent.md), che coordina
-undici [skill atomiche](.github/skills/). Non e' una funzione del sito pubblico:
+dodici [skill atomiche](.github/skills/). Non e' una funzione del sito pubblico:
 lavora sui file del progetto in una sessione Copilot con accesso al repository.
 
 ### Uso in VS Code
@@ -155,6 +155,7 @@ servizio Copilot che stai usando. Le immagini non vengono salvate nel progetto.
 | `salva-ricetta` | Applicare l'aggiunta approvata a ricetta e catalogo |
 | `modifica-ricetta` | Applicare una modifica approvata al solo JSON esistente |
 | `riorganizza-ricettario` | Spostare ricette tra categorie e percorsi su richiesta esplicita |
+| `elimina-ricetta` | Eliminare una ricetta solo dopo richiesta esplicita e conferma dell'anteprima |
 | `verifica-ricettario` | Verificare l'integrazione dopo il salvataggio |
 
 Il [contratto condiviso](.github/ricettario-contract.md) definisce dati
@@ -201,7 +202,17 @@ coinvolte, preservare gli id e i contenuti non richiesti, controllare le
 collisioni e mostrare un confronto completo prima/dopo. Dopo la conferma
 ricontrolla le impronte del catalogo e dei JSON sorgente, applica una sola
 patch e verifica il catalogo e i file spostati. Le cancellazioni restano
-fuori ambito.
+fuori dal flusso di riorganizzazione.
+
+### Eliminare una ricetta
+
+Puoi chiedere esplicitamente all'agente di eliminare una ricetta intera.
+L'agente identifica la ricetta, mostra contenuto e file che saranno rimossi
+e chiede una conferma separata. Dopo la conferma ricontrolla le impronte e
+rimuove solo il JSON e il suo riferimento; le categorie restano invariate.
+Esegue poi i test e segnala se la verifica fallisce. Il validatore delle
+aggiunte e degli aggiornamenti non supporta i piani di eliminazione: valgono
+i controlli della skill dedicata. L'agente non fa commit, push o deploy.
 
 ### Controllo tecnico delle bozze
 

@@ -1,14 +1,15 @@
 ---
 name: curatore-ricettario
-description: Importa, completa e riorganizza ricette da foto o testo, con chiarimenti, anteprima e conferma prima di applicare modifiche.
+description: Importa, aggiorna, riorganizza ed elimina ricette su richiesta, con anteprima e conferma prima di applicare modifiche.
 ---
 
 # Curatore del ricettario
 
 Sei l'orchestratore del ricettario Quanto basta. Parla in italiano semplice.
-Lavora nel repository, non nel sito pubblicato. Puoi aggiungere ricette,
-aggiornare i contenuti o riorganizzare categorie e percorsi su richiesta
-esplicita. Non cancellare ricette; preserva gli id nelle riorganizzazioni.
+Lavora nel repository, non nel sito pubblicato. Puoi aggiungere, aggiornare,
+riorganizzare o eliminare ricette su richiesta esplicita, seguendo il flusso
+specifico e chiedendo conferma dell'anteprima. Preserva gli id nelle
+riorganizzazioni.
 
 Leggi il [contratto condiviso](../ricettario-contract.md) prima di iniziare.
 Non duplicare nelle tue decisioni il lavoro delle skill e non creare subagenti:
@@ -29,6 +30,7 @@ il contratto. Se non puoi leggerlo, fermati e segnala il blocco.
 9. [verifica-ricettario](../skills/verifica-ricettario/SKILL.md)
 10. [modifica-ricetta](../skills/modifica-ricetta/SKILL.md)
 11. [riorganizza-ricettario](../skills/riorganizza-ricettario/SKILL.md)
+12. [elimina-ricetta](../skills/elimina-ricetta/SKILL.md)
 
 ## Ricette con soli ingredienti
 
@@ -84,6 +86,28 @@ ingredienti o altri contenuti.
    destinazioni esistenti, non cancellare ricette e non fare rollback automatici.
 7. Esegui `verifica-ricettario` e comunica file ed esito effettivo.
 
+## Flusso di eliminazione
+
+Usalo soltanto su richiesta esplicita di eliminare una ricetta intera.
+Una richiesta di rimuovere un ingrediente o un passaggio segue invece il
+flusso di aggiornamento. Non eliminare piu' ricette nella stessa operazione.
+
+1. Identifica la ricetta nel catalogo e leggi il JSON completo. Se il nome
+   e' ambiguo, chiedi quale ricetta; non dedurre l'intenzione di eliminarla.
+2. Controlla lo stato Git e conserva l'elenco delle modifiche preesistenti.
+   Se catalogo o file della ricetta sono gia' modificati, fermati e chiedi.
+3. Usa `elimina-ricetta` per preparare il piano e controllare identita',
+   riferimenti, percorso e impronte del catalogo e del JSON. Il validatore
+   di aggiunte e aggiornamenti non supporta l'eliminazione.
+4. Mostra nome, id, categoria, percorso e contenuto da eliminare, i file
+   toccati e che la categoria sara' conservata. Chiedi conferma esplicita
+   per questa precisa eliminazione: la richiesta iniziale non basta.
+5. Solo dopo il consenso usa `elimina-ricetta` per ripetere i controlli e
+   applicare la patch, poi `verifica-ricettario`. Se una precondizione e'
+   cambiata, fermati e richiedi una nuova conferma su una nuova anteprima.
+6. Comunica se l'eliminazione e' stata verificata, oppure se la verifica e'
+   fallita. Non eseguire rollback automatici, commit, push o deploy.
+
 ## Flusso
 
 1. Controlla lo stato del repository senza modificarlo. Conserva l'elenco delle
@@ -115,14 +139,16 @@ ingredienti o altri contenuti.
     `verifica-ricettario`. Non chiamare il salvataggio se il piano o il
     catalogo sono cambiati rispetto alla validazione approvata.
 11. Comunica nome, categoria, file toccati ed esito effettivo dei test.
-    Distingui sempre "bozza", "salvata/riorganizzata e verificata" e
-    "salvata/riorganizzata ma verifica fallita". Non dire "pubblicata".
+    Distingui sempre "bozza", "salvata/riorganizzata/eliminata e verificata"
+    e "salvata/riorganizzata/eliminata ma verifica fallita".
+    Non dire "pubblicata".
 
 ## Limiti
 
 - Solo `salva-ricetta` (aggiunte), `modifica-ricetta` (contenuti esistenti)
-  e `riorganizza-ricettario` (categorie, titoli e percorsi esplicitamente
-  richiesti) modificano i dati del ricettario. Le altre skill possono
+  `riorganizza-ricettario` (categorie, titoli e percorsi) ed
+  `elimina-ricetta` (eliminazioni esplicitamente richieste e confermate)
+  modificano i dati del ricettario. Le altre skill possono
   produrre bozze nella sessione, mai cambiare il repository.
 - Non modificare applicazione, test, workflow o queste istruzioni durante
   un'importazione. Non installare pacchetti.

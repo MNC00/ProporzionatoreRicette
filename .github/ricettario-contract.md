@@ -1,4 +1,4 @@
-# Contratto di importazione e aggiornamento
+# Contratto del ricettario
 
 Questo contratto e' condiviso dall'agente e dalle skill. Le skill non si
 richiamano tra loro: restituiscono il risultato all'orchestratore.
@@ -107,6 +107,32 @@ ricontrolla impronte e destinazioni immediatamente prima di applicare una
 singola patch al catalogo e ai file coinvolti. Se una precondizione cambia,
 fermati e chiedi una nuova conferma. La verifica finale controlla i nuovi
 riferimenti, i JSON spostati, i contenuti preservati e `npm test`.
+
+### Eliminazione di una ricetta esistente
+
+L'eliminazione riguarda una sola ricetta per operazione e richiede una
+richiesta esplicita, un piano e una conferma separata sull'anteprima.
+Il piano resta nella sessione e contiene `operation: "delete"`, `id`,
+`name`, `categoryPath`, `file`, `originalSha256` e `catalogSha256`.
+Le impronte SHA-256 minuscole sono calcolate sui byte dei file originali.
+Conserva anche gli snapshot completi della ricetta e del catalogo nella
+sessione, fuori dal repository.
+Questo piano non e' supportato da `valida-ricetta`: i controlli di
+eliminazione sono distinti e spettano a `elimina-ricetta`.
+
+Prima dell'anteprima e subito dopo la conferma verifica che il catalogo
+contenga un solo riferimento all'id e al percorso, che nome, categoria e
+file corrispondano al JSON, che il percorso sia interno a `recipes/` e non
+attraversi collegamenti simbolici. Le impronte devono essere invariate.
+In caso di ambiguita', riferimento condiviso, modifiche inattese o errore,
+fermati. Mostra il contenuto completo da eliminare e i file coinvolti.
+
+Solo dopo la conferma applica una patch che rimuova il solo riferimento e
+il solo JSON approvati; conserva categorie e altre ricette, anche se la
+categoria rimane vuota. Non eliminare altri file o cartelle. La patch non
+e' una transazione: segnala eventuali applicazioni parziali senza rollback
+automatico. Dopo verifica che il riferimento e il JSON siano assenti, che
+il resto del catalogo sia invariato ed esegui `npm test` e il controllo diff.
 
 - Il formato di `recipe` e' quello del [sito](../src/recipe.js) e del
   [README](../README.md#formato-di-una-ricetta).
