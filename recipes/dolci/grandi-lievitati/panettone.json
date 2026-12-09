@@ -1,0 +1,47 @@
+{
+  "id": "panettone",
+  "name": "Panettone di casa",
+  "description": "Il profumo delle feste, la pazienza dei grandi lievitati e una fetta da condividere. Partiamo da qui, un impasto alla volta.",
+  "isExample": true,
+  "yield": {
+    "quantity": 1,
+    "singular": "panettone",
+    "plural": "panettoni",
+    "gramsPerUnit": 1000
+  },
+  "groups": [
+    {
+      "name": "Primo impasto",
+      "description": "La base da cui cominciare",
+      "ingredients": [
+        { "name": "Farina Manitoba", "quantity": 200, "unit": "g" },
+        { "name": "Lievito madre", "quantity": 100, "unit": "g" },
+        { "name": "Acqua", "quantity": 100, "unit": "g" },
+        { "name": "Zucchero", "quantity": 50, "unit": "g" },
+        { "name": "Tuorli", "quantity": 40, "unit": "g" },
+        { "name": "Burro morbido", "quantity": 50, "unit": "g" }
+      ]
+    },
+    {
+      "name": "Secondo impasto",
+      "description": "Quello che lo rende speciale",
+      "ingredients": [
+        { "name": "Farina Manitoba", "quantity": 100, "unit": "g" },
+        { "name": "Acqua", "quantity": 30, "unit": "g" },
+        { "name": "Zucchero", "quantity": 50, "unit": "g" },
+        { "name": "Tuorli", "quantity": 40, "unit": "g" },
+        { "name": "Burro morbido", "quantity": 50, "unit": "g" },
+        { "name": "Uvetta", "quantity": 90, "unit": "g" },
+        { "name": "Arancia candita", "quantity": 90, "unit": "g" },
+        { "name": "Sale", "quantity": 8, "unit": "g" },
+        { "name": "Vaniglia", "quantity": 2, "unit": "g" }
+      ]
+    }
+  ],
+  "steps": [
+    "Primo impasto: riunisci gli ingredienti della prima fase e lavora fino a ottenere un composto omogeneo.",
+    "Secondo impasto: incorpora gli ingredienti della seconda fase; aggiungi uvetta e canditi per ultimi.",
+    "Dividi l'impasto in base al numero e al peso scelti. In una ricetta reale, segui le indicazioni specifiche per lievitazione, cottura e raffreddamento."
+  ],
+  "note": "Questa è una ricetta fittizia, creata solo per provare il calcolo delle dosi: non è una ricetta di panettone collaudata. I pesi indicano l'impasto prima della cottura, non il peso finale. Le quantità si riproporzionano; tempi, temperature, lievitazione e dimensioni degli stampi vanno invece verificati per ogni preparazione."
+}

@@ -1,0 +1,14 @@
+{
+  "name": "quanto-basta",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Un piccolo ricettario di casa con dosi sempre in proporzione.",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

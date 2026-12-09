@@ -1,0 +1,19 @@
+{
+  "categories": [
+    {
+      "name": "Dolci",
+      "children": [
+        {
+          "name": "Grandi lievitati",
+          "recipes": [
+            {
+              "id": "panettone",
+              "name": "Panettone di casa",
+              "file": "dolci/grandi-lievitati/panettone.json"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
