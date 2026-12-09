@@ -239,6 +239,19 @@ conflitti o errori parziali vanno segnalati, non nascosti o annullati
 automaticamente. Le istruzioni dell'agente non sono un sandbox; restano
 necessari il controllo del diff e le autorizzazioni del client.
 
+### Nucleo locale per il futuro bot
+
+Il modulo `scripts/recipe-preview.mjs` prepara anteprime in sola lettura
+per aggiunte, modifiche ed eliminazioni. `createDeletePlan(id, recipesRoot)`
+prepara il piano di eliminazione; `prepareRecipePreview(plan, recipesRoot)`
+restituisce prima/dopo e impronta; `revalidateRecipePreview(plan, fingerprint,
+recipesRoot)` ricontrolla l'anteprima rispetto ai file attuali.
+
+Il modulo non salva o elimina ricette, non gestisce utenti o conferme e non
+pubblica nulla: un'impronta non dimostra l'autorizzazione dell'utente.
+Il futuro bot dovra' gestire esplicitamente consenso, modifiche concorrenti
+e scrittura sicura. Le verifiche sono locali e non sono una transazione.
+
 ### Verifica dell'agente nel client
 
 `npm test` verifica automaticamente i dati e i controlli tecnici, non il

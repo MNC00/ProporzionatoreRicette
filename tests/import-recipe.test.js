@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { validateImportPlan } from "../.github/skills/valida-ricetta/scripts/validate.mjs";
+import { createDeletePlan, prepareRecipePreview, revalidateRecipePreview } from "../scripts/recipe-preview.mjs";
 
 const example = JSON.parse(await readFile(new URL("../recipes/dolci/grandi-lievitati/panettone/panettone.json", import.meta.url), "utf8"));
 const catalog = {
@@ -210,4 +211,64 @@ test("il comando usa il repository corretto da altre cartelle e segnala gli erro
   const brokenJSON = spawnSync(process.execPath, [script, planPath], { cwd: root, encoding: "utf8" });
   assert.equal(brokenJSON.status, 1);
   assert.match(brokenJSON.stderr, /Validazione fallita:/);
+});
+
+test("anteprime di aggiunta e modifica rilevano modifiche al piano o al catalogo", async (t) => {
+  const root = await fixture(t);
+  const plan = makePlan();
+  const preview = await prepareRecipePreview(plan, root);
+  assert.equal(preview.operation, "add");
+  assert.equal(preview.before, null);
+  assert.deepEqual(preview.after, plan.recipe);
+  await revalidateRecipePreview(plan, preview.fingerprint, root);
+  const changed = structuredClone(plan);
+  changed.recipe.groups[0].ingredients[0].quantity += 1;
+  await assert.rejects(() => revalidateRecipePreview(changed, preview.fingerprint, root), /nuova conferma/);
+  await writeFile(join(root, "index.json"), JSON.stringify(catalog, null, 2));
+  await assert.rejects(() => revalidateRecipePreview(plan, preview.fingerprint, root), /nuova conferma/);
+
+  const update = await updateFixture(t);
+  const updatePreview = await prepareRecipePreview(update.plan, update.root);
+  assert.equal(updatePreview.operation, "update");
+  assert.equal(updatePreview.before.steps, undefined);
+  assert.deepEqual(updatePreview.after.steps, ["Procedimento fornito dall'utente."]);
+  await revalidateRecipePreview(update.plan, updatePreview.fingerprint, update.root);
+  await writeFile(update.path, `${update.text}\n`);
+  await assert.rejects(() => revalidateRecipePreview(update.plan, updatePreview.fingerprint, update.root), /impronta originale/);
+});
+
+test("l'anteprima di eliminazione conserva i dati e rifiuta modifiche successive", async (t) => {
+  const { root, path, text } = await updateFixture(t);
+  const beforeCatalog = await readFile(join(root, "index.json"), "utf8");
+  const plan = await createDeletePlan("panettone", root);
+  const preview = await prepareRecipePreview(plan, root);
+  assert.equal(preview.operation, "delete");
+  assert.equal(preview.before.id, "panettone");
+  assert.equal(preview.after, null);
+  assert.deepEqual(plan.categoryPath, ["Dolci", "Grandi lievitati"]);
+  await revalidateRecipePreview(plan, preview.fingerprint, root);
+  assert.equal(await readFile(path, "utf8"), text);
+  assert.equal(await readFile(join(root, "index.json"), "utf8"), beforeCatalog);
+  await writeFile(path, `${text}\n`);
+  await assert.rejects(() => revalidateRecipePreview(plan, preview.fingerprint, root), /impronte/);
+  await writeFile(path, text);
+  await writeFile(join(root, "index.json"), JSON.stringify(catalog, null, 2));
+  await assert.rejects(() => revalidateRecipePreview(plan, preview.fingerprint, root), /impronte/);
+});
+
+test("l'eliminazione rifiuta riferimenti ambigui e identita' incoerenti", async (t) => {
+  const { root, path } = await updateFixture(t);
+  await assert.rejects(() => createDeletePlan("../panettone", root), /identificativo non valido/);
+  await assert.rejects(() => createDeletePlan("inesistente", root), /assente o non univoco/);
+  const duplicate = structuredClone(catalog);
+  duplicate.categories[0].recipes = [
+    { id: "altra", name: "Altra", file: "dolci/grandi-lievitati/panettone.json" }
+  ];
+  await writeFile(join(root, "index.json"), JSON.stringify(duplicate));
+  await assert.rejects(() => createDeletePlan("panettone", root), /condiviso/);
+  await writeFile(join(root, "index.json"), JSON.stringify(catalog));
+  const mismatched = structuredClone(example);
+  mismatched.name = "Altra ricetta";
+  await writeFile(path, JSON.stringify(mismatched));
+  await assert.rejects(() => createDeletePlan("panettone", root), /identita'/);
 });

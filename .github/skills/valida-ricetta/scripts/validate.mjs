@@ -8,11 +8,11 @@ import { flattenCatalog, validateRecipe } from "../../../../src/recipe.js";
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const filePattern = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)+[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
-const hash = (value) => createHash("sha256").update(value).digest("hex");
+export const hash = (value) => createHash("sha256").update(value).digest("hex");
 const isText = (value) => typeof value === "string" && value.trim().length > 0;
 const normalizedName = (value) => value.normalize("NFD").replace(/\p{M}/gu, "")
   .toLocaleLowerCase("it").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-const isRecipePath = (value) => typeof value === "string" && filePattern.test(value)
+export const isRecipePath = (value) => typeof value === "string" && filePattern.test(value)
   && !value.split("/").some((part) => /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/.test(part));
 
 function assertObject(value, label, keys) {
@@ -58,7 +58,7 @@ function validateImportedRecipe(recipe, updating = false) {
   }
 }
 
-function validateCategories(categories) {
+export function validateCategories(categories) {
   if (!Array.isArray(categories)) throw new Error("Catalogo: categories e children devono essere liste.");
   const names = new Set();
   for (const category of categories) {
@@ -81,7 +81,7 @@ function validateCategories(categories) {
   }
 }
 
-async function checkDestination(recipesRoot, file, updating) {
+export async function checkDestination(recipesRoot, file, updating) {
   let path = recipesRoot;
   const segments = file.split("/");
   for (let index = 0; index < segments.length; index += 1) {
