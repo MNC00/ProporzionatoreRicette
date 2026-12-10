@@ -39,7 +39,7 @@ assets/                             # Risorse grafiche
 
 Il sito usa HTML, CSS e JavaScript senza framework o compilazione.
 I font Google sono facoltativi: senza connessione esterna vengono usati
-i font di sistema. Nessun dato delle ricette viene inviato a servizi esterni.
+i font di sistema. Il sito non invia i dati delle ricette a servizi esterni.
 Quantità selezionate e spunte rimangono solo nella pagina corrente:
 non vengono salvate dopo un aggiornamento o un cambio di ricetta.
 
@@ -239,7 +239,7 @@ conflitti o errori parziali vanno segnalati, non nascosti o annullati
 automaticamente. Le istruzioni dell'agente non sono un sandbox; restano
 necessari il controllo del diff e le autorizzazioni del client.
 
-### Nucleo locale per il futuro bot
+### Nucleo locale del bot
 
 Il modulo `scripts/recipe-preview.mjs` prepara anteprime in sola lettura
 per aggiunte, modifiche ed eliminazioni. `createDeletePlan(id, recipesRoot)`
@@ -251,6 +251,123 @@ Il modulo non salva o elimina ricette, non gestisce utenti o conferme e non
 pubblica nulla: un'impronta non dimostra l'autorizzazione dell'utente.
 Il futuro bot dovra' gestire esplicitamente consenso, modifiche concorrenti
 e scrittura sicura. Le verifiche sono locali e non sono una transazione.
+
+Il modulo `scripts/recipe-conversation.mjs` gestisce una conversazione locale
+per aggiunta, modifica o eliminazione. Riceve eventi strutturati con `id`
+univoco per utente, `actor` e `type`: `question` chiede un dato, `answer` registra la
+risposta, `preview` riceve un piano completo, `confirm` richiede il token
+dell'anteprima corrente, `cancel` annulla e `restart` avvia una nuova
+conversazione dopo una conferma o un annullamento. Una correzione richiede un nuovo
+evento `preview`. L'anteprima include un messaggio leggibile con i dati
+completi; per una modifica mostra prima e dopo, per un'eliminazione mostra
+la ricetta che sara' rimossa. Il token scade dopo 15 minuti per impostazione predefinita;
+gli eventi ripetuti identici restituiscono lo stesso risultato. Un risultato
+ripetuto descrive l'evento originale, non necessariamente lo stato corrente.
+
+La conferma ricontrolla le impronte e restituisce un elenco di modifiche
+proposte (`file`, `expectedSha256`, `content`) e l'impronta del catalogo,
+anche per le modifiche che non lo cambiano, senza scrivere file:
+`content: null` indica eliminazione e `expectedSha256: null` una destinazione
+nuova. Prima di applicarle un futuro componente dovra' verificare nuovamente
+le precondizioni e garantire l'applicazione coerente e idempotente.
+Il modulo `scripts/recipe-changes.mjs` e' un generatore a basso livello, non
+una prova di autorizzazione. L'identita' `actor` deve essere verificata dal
+canale esterno. Lo storage predefinito resta in memoria; il modulo
+`scripts/conversation-store.mjs` offre anche un adattatore per lo storage
+transazionale di un Durable Object. Stato, conferme e risultati degli eventi
+vengono registrati insieme; gli errori di scrittura sono propagati. Tutte le
+istanze di conversazione dello stesso Durable Object devono condividere lo
+stesso oggetto `ctx.storage`, usato per serializzare le operazioni.
+
+### Bot Telegram per il ricettario
+
+Il Worker in [telegram-bot/](telegram-bot/) riceve messaggi e foto dalla
+sola chat privata dell'utente autorizzato. Un Durable Object conserva lo
+stato; Workers AI trascrive le foto e propone i piani di aggiunta o modifica.
+Il codice valida i piani, mostra un'anteprima e richiede una conferma
+separata. Per eliminare, chiede prima il nome esatto o l'id della ricetta.
+Il pulsante di conferma identifica l'anteprima specifica e scade dopo
+15 minuti. Una modifica del branch invalida l'anteprima.
+
+L'AI puo' sbagliare o omettere testo: controlla sempre la trascrizione e
+confronta **tutti** i dati dell'anteprima con la fonte. Correggi o annulla
+se qualcosa non coincide; la validazione tecnica non prova la fedelta'
+alla foto. Foto e testi sono inviati a Workers AI. Le bozze restano nello
+storage del Durable Object fino ad annullamento o completamento; un errore
+di pubblicazione puo' lasciarle in sospeso. Gli identificativi dei messaggi
+e l'ultima risposta sono conservati per la deduplicazione; quelli piu'
+vecchi di due giorni sono rimossi alla successiva elaborazione di un
+messaggio, non tramite cancellazione programmata. Lo storage SQLite puo'
+essere soggetto al recupero point-in-time di Cloudflare.
+
+Se una proposta contiene ingredienti strutturalmente non validi, il bot
+chiede all'AI una sola correzione, senza saltare la validazione. Se manca
+una dose deve richiedere un chiarimento; se anche il secondo tentativo
+fallisce, la bozza resta disponibile e non viene pubblicato nulla. Il
+tentativo aggiuntivo puo' consumare altra quota Workers AI.
+
+Dopo conferma, il bot crea un commit su `main` con un controllo atomico sul
+commit originale. Il workflow GitHub Actions esegue i test e, se riescono,
+pubblica il sito: il messaggio di salvataggio **non** garantisce che la
+pubblicazione sia gia' riuscita. Il repository e il sito sono pubblici:
+le ricette salvate saranno visibili pubblicamente. Se GitHub non conferma
+l'esito, il bot non ripete automaticamente il commit: controlla la
+cronologia su GitHub prima di inviare `/sblocca`. La consegna delle risposte
+Telegram puo' essere ripetuta; non e' garantita esattamente una volta.
+
+#### Configurazione e deploy manuale
+
+Usa **solo** `telegram-bot/wrangler.jsonc` per questo Worker: nella radice
+esiste anche un'altra configurazione per la precedente prova `/start`.
+La nuova configurazione aggiunge un Durable Object SQLite e Workers AI al
+Worker `noisy-tooth-d096`. Controlla prima eventuali binding o migrazioni
+creati separatamente nel dashboard. La configurazione conserva le variabili
+del dashboard (`keep_vars`), ma non sostituisce la verifica dei binding.
+Il flag `fetch_redirect_error` abilita il rifiuto dei redirect con questa
+data di compatibilita'; e' necessario anche per le chiamate interne.
+
+1. Nel Worker devono gia' essere presenti i tre secret
+   `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` e
+   `TELEGRAM_ALLOWED_USER_ID`. Il segreto webhook e' distinto dal token
+   Telegram. Non incollare mai i valori nella chat o nel repository.
+2. Su GitHub apri **Settings > Developer settings > Personal access
+   tokens > Fine-grained tokens** e crea un token limitato al solo repository
+   `MNC00/ProporzionatoreRicette`, con permesso **Contents: Read and write**.
+   Imposta una scadenza. La protezione di `main` deve consentire al titolare
+   del token di scrivere; il bot non la aggira.
+3. Verifica di essere nell'account Cloudflare corretto (`npx
+   wrangler@4.172.1 whoami`) e, se necessario, abilita Workers AI e accetta
+   le licenze dei modelli Meta dal dashboard. Il piano Free ha una quota AI
+   giornaliera; disponibilita' e costi dipendono dal piano Cloudflare.
+4. Nel terminale PowerShell aperto nella cartella del progetto, pubblica la
+   configurazione corretta:
+
+   ```powershell
+   npx wrangler@4.172.1 deploy --config "telegram-bot\wrangler.jsonc"
+   ```
+
+   Il deploy modifica il Worker online e crea il Durable Object previsto
+   dalla migrazione. Non modifica automaticamente il webhook Telegram.
+   Se `GITHUB_TOKEN` non e' ancora presente, il bot potrebbe non rispondere
+   fino al completamento del passaggio successivo.
+5. Se il deploy e' riuscito, aggiungi il token:
+
+   ```powershell
+   npx wrangler@4.172.1 secret put GITHUB_TOKEN --config "telegram-bot\wrangler.jsonc"
+   ```
+
+   Incolla il token solo quando Wrangler lo richiede, non nel comando ne'
+   nella chat. Questo comando aggiorna il secret del Worker esistente.
+   Il deploy iniziale evita l'errore di modifica dei secret quando l'ultima
+   versione del Worker non e' quella attualmente distribuita.
+6. In Telegram invia `/start`, prova una bozza e premi **Annulla** senza
+   confermare. Per una modifica reale controlla ogni dato prima di
+   confermare; verifica poi l'esito del workflow in **GitHub > Actions**.
+
+I test automatici e la prova locale usano servizi GitHub, Telegram e AI
+simulati: non dimostrano che token, quote, licenze o permessi dell'account
+reale siano corretti. `GET` risponde con un messaggio di stato, ma non
+verifica i secret ne' il collegamento Telegram.
 
 ### Verifica dell'agente nel client
 

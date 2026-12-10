@@ -1,0 +1,18 @@
+{
+  "name": "noisy-tooth-d096",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": ["nodejs_compat", "fetch_redirect_error"],
+  "observability": { "enabled": true },
+  "keep_vars": true,
+  "vars": {
+    "GITHUB_OWNER": "MNC00",
+    "GITHUB_REPO": "ProporzionatoreRicette",
+    "GITHUB_BRANCH": "main"
+  },
+  "ai": { "binding": "AI" },
+  "durable_objects": {
+    "bindings": [{ "name": "CONVERSATIONS", "class_name": "RecipeSession" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RecipeSession"] }]
+}

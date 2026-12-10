@@ -1,0 +1,5 @@
+{
+  "name": "noisy-tooth-d096",
+  "main": "scripts/telegram-worker.mjs",
+  "compatibility_date": "2026-12-10"
+}
