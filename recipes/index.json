@@ -34,6 +34,16 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Emilia Romagna",
+      "recipes": [
+        {
+          "id": "bomba-di-riso-piacentina",
+          "name": "Bomba di riso piacentina",
+          "file": "emilia-romagna/bomba-di-riso-piacentina.json"
+        }
+      ]
     }
   ]
 }
